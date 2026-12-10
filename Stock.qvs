@@ -24,3 +24,7 @@ $(include=[lib://Holding:DataFiles/Stock 0301. Bridge.qvs]);
 
 //Calendar
 $(include=[lib://Holding:DataFiles/Stock 0401. Calendar.qvs]);
+
+//Memory: the composite key (org|warehouse|item|date|flag) is ~28.5M unique ~100-char strings
+//(~2.8 GB of a 5 GB app). Replace it with integers in every table at once; links are unchanged.
+AutoNumber [ორგანიზაცია_საწყობი_ნომენკლატურა_პერიოდი_ნაშთია];

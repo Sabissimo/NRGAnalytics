@@ -334,6 +334,24 @@ granted in the **ADMIN block only**; to expose P&L to USERs, add the same one-li
   left a duplicate table (running partials against a just-CHANGED script can orphan tables —
   one full reload heals it).
 
+## App memory limit (5 GB)
+
+The tenant has **Standard capacity 5 GB and no Large app capacity** (Administration → Home →
+Capabilities) — an app over 5 GB in memory won't open. Check sizes in the App Analyzer
+(*App Metadata Analysis* sheet) or `GET /api/v1/apps/<appId>/data/metadata` (`static_byte_size`,
+per-field `byte_size`).
+
+- **Long composite text keys are the usual culprit.** In the Stock app,
+  `[ორგანიზაცია_საწყობი_ნომენკლატურა_პერიოდი_ნაშთია]` (org|warehouse|item|date|flag, three GUIDs)
+  had ~28.5M distinct ~100-char values = ~2.8 GB of a 5.1 GB app. `Stock.qvs` ends with an
+  `AutoNumber` statement on that field, which turns it into integers in all tables at once
+  (links unchanged). Build such keys as strings, autonumber them at the end of the master script.
+- Use it only in apps **without partial reloads** (Stock has none). In apps with partials (SD),
+  persisted tables keep the old numbers while a partial re-numbers new rows — don't assume links
+  survive; test a full + partial reload before autonumbering any key there.
+- Next-heaviest in Stock: the `РегистрНакопления…` tables and `BridgeTableOrgItemDate` (28.5M rows),
+  mostly per-day zero-balance rows generated from the calendar.
+
 ## Related Qlik apps
 
 - **EXECUTIVE DASHBOARD** — appId `d5fbc0e4-9d85-431b-976d-4004f656e299`, space Electro Market.
