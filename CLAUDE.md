@@ -349,6 +349,11 @@ per-field `byte_size`).
 - Use it only in apps **without partial reloads** (Stock has none). In apps with partials (SD),
   persisted tables keep the old numbers while a partial re-numbers new rows — don't assume links
   survive; test a full + partial reload before autonumbering any key there.
+- SD (EXECUTIVE DASHBOARD) was ~1.1 GB, deliberately left alone. Its heaviest fields are the
+  keys `[ნომენკლატურა_პერიოდი_ნაშთია]` (~174 MB), `[ორგანიზაცია_კონტრაგენტი_პერიოდი_ნაშთია]`
+  (~87 MB), `[%lnk_დოკუმენტი_ნომენკლატურა (გაყიდვები)]` (~66 MB). If SD nears ~4 GB, start there:
+  replace the concatenation with `Hash128(...)` at every build site (deterministic, so
+  partial-reload safe) — not the `AutoNumber` statement.
 - Next-heaviest in Stock: the `РегистрНакопления…` tables and `BridgeTableOrgItemDate` (28.5M rows),
   mostly per-day zero-balance rows generated from the calendar.
 
