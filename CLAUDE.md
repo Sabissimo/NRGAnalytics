@@ -261,6 +261,14 @@ P&L fact ────┘        (org|contractor|date|ნაშთია|directio
 - Direction plans are **concatenated into the sales fact** as rows with pseudo-org `'გეგმა'` —
   see `docs/direction-plans.md` for the full design and why every alternative fails.
 
+## Credits app: internal contractors are not loaded
+
+Unlike the other apps, which only FLAG internal contractors and leave the exclusion to measures,
+Credits drops their loans at load: both facts (`Credits 0201`, `0202`) have a `Where` on the
+contract's contractor via `MapСправочникКонтрагентыДополнительныеРеквизитыInternal`
+(`Credits 0002`; contractor additional attribute `Internal (2 ერთჯერადი)`, same definition as
+Debitors/Sales/Stock/SD). Loans whose contractor is empty or unmarked stay.
+
 ## SECTION ACCESS — the #1 trap
 
 `SD 0101` has `SECTION ACCESS` reducing on `[%lnk_კონტრაგენტი]` (lives only in
