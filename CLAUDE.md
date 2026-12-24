@@ -216,7 +216,8 @@ P&L fact ────┘        (org|contractor|date|ნაშთია|directio
   `[სტრუქტურული ერთეული (P&L, საწყისი)]` is never reassigned: incurred vs attributed stay separate,
   and it is what the Google Sheet is keyed on (normalised since 2026-08-03).
   Full design: `docs/pl-by-direction.md`; original 1C query: `docs/pl.txt`.
-- P&L budget (გეგმა, 2026-08-03, end of `SD 0206`): flat budget tab (`მუხლი` | `სტრუქტურული
+- P&L budget (გეგმა, 2026-08-03, end of `SD 0206`): flat budget tabs, one per year, gid list in a `FOR Each` (`Budget` 2026 =
+  `139208043`, `Budget 2027` = `139208044`; same layout, months must not overlap) (`მუხლი` | `სტრუქტურული
   ერთეული` | `მიმართულება` | month columns, three fixed columns FIRST) → amounts land ONLY in
   `[ბიუჯეტი (P&L)]` (report sign, other measures null → existing measures untouched); pseudo-org
   `'ბიუჯეტი'` (holding level), contractor `'PL'` (SA covered, bridge picks group by contractor),

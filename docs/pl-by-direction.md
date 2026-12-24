@@ -634,8 +634,11 @@ The budget flows through the SAME machinery as actuals, with the budget's own CO
 basis. Block sits at the end of `SD 0206`, after the actuals variant wave, before the variant
 link table. Supersedes the parked 2026-07-29 design (`pl-budget-parked.md` kept as history).
 
-**Source**: budget workbook (`1VRebtvzdH…`, same one SD 0201/0205 read), tab gid `139208043`.
-Columns: `მუხლი` | `სტრუქტურული ერთეული` | `მიმართულება` | month columns (header = first day
+**Source**: budget workbook (`1VRebtvzdH…`, same one SD 0201/0205 read), one tab per year,
+all with the same layout: `Budget` (2026, gid `139208043`) and `Budget 2027` (gid `139208044`).
+The gids are a `FOR Each` list in `SD 0206`; every tab is explicitly concatenated into one
+staging table, so a new year is one more gid in the list. A month must appear in only one
+tab — duplicates are summed. Columns: `მუხლი` | `სტრუქტურული ერთეული` | `მიმართულება` | month columns (header = first day
 of month, `YYYY-MM-DD`). Loaded `LOAD *` + `Crosstable(…, 3)` — a new month column needs no
 script change, but the three fixed columns must be FIRST and in this order. ⚠ Deployment gate:
 the `მიმართულება` column must exist in the tab BEFORE the script is pushed — the staging load

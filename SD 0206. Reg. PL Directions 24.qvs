@@ -1238,19 +1238,29 @@ Order By [_ГруппаМухлиПЛ];
 
 Drop Tables МухлиРодителиПЛ, МухлиИмяГидПЛ;
 
-// 3 ფიქსირებული სვეტი + თვეები; LOAD * — ახალი თვის სვეტი სკრიპტის ცვლილებას არ საჭიროებს.
+// ერთი ჩანართი წელიწადზე (Budget = 2026, Budget 2027 = 2027), ერთნაირი სტრუქტურით:
+// 3 ფიქსირებული სვეტი + თვეები; LOAD * — ახალი თვის სვეტი სკრიპტის ცვლილებას არ საჭიროებს,
+// ახალი წლის ჩანართი = მისი gid სიაში. თვეები ჩანართებს შორის არ უნდა მეორდებოდეს — დაჯამდება.
+// ცხადი Concatenate: სათაურის განსხვავება ცალკე ცხრილს არ შექმნის.
 // ცარიელი/არარიცხვითი უჯრები ქვემოთ გამოირიცხება.
+LET vPLBudgetConcat = '';
+FOR Each vPLBudgetGid in '139208043', '139208044'
 BudgetPLPre:
+$(vPLBudgetConcat)
 Crosstable([_თვე Raw (ბიუჯეტი)], [_თანხა Raw (ბიუჯეტი)], 3)
 LOAD *;
 SELECT *
 FROM GetWorksheetV2
 WITH PROPERTIES (
-worksheetKey='1VRebtvzdH-Ij2UpG2GdwX0lBCf708UCYBTg_1ojhCy0:_139208043', //PL Budget
+worksheetKey='1VRebtvzdH-Ij2UpG2GdwX0lBCf708UCYBTg_1ojhCy0:_$(vPLBudgetGid)',
 gidOverride='',
 generatedNumberedColumns='false',
 skipRows=''
 );
+LET vPLBudgetConcat = 'Concatenate(BudgetPLPre)';
+NEXT vPLBudgetGid
+LET vPLBudgetConcat = ;
+LET vPLBudgetGid = ;
 
 БюджетСтейджинг:
 NoConcatenate Load
