@@ -637,7 +637,11 @@ link table. Supersedes the parked 2026-07-29 design (`pl-budget-parked.md` kept 
 **Source**: budget workbook (`1VRebtvzdH…`, same one SD 0201/0205 read), one tab per year,
 all with the same layout: `Budget` (2026, gid `139208043`) and `Budget 2027` (gid `139208044`).
 The gids are a `FOR Each` list in `SD 0206`; every tab is explicitly concatenated into one
-staging table, so a new year is one more gid in the list. A month must appear in only one
+staging table, so a new year is one more gid in the list. Qlik rejects `Concatenate` +
+`Crosstable` on one statement ("Illegal combination of prefixes"), so each tab is crosstabbed
+into a temp table with differently named attribute/data fields (no auto-concatenation) and
+then appended by a `Resident` load that names the three fixed columns — a tab with a wrong
+header fails the reload instead of vanishing. A month must appear in only one
 tab — duplicates are summed. Columns: `მუხლი` | `სტრუქტურული ერთეული` | `მიმართულება` | month columns (header = first day
 of month, `YYYY-MM-DD`). Loaded `LOAD *` + `Crosstable(…, 3)` — a new month column needs no
 script change, but the three fixed columns must be FIRST and in this order. ⚠ Deployment gate:

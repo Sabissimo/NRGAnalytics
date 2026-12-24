@@ -1241,13 +1241,15 @@ Drop Tables МухлиРодителиПЛ, МухлиИмяГидПЛ;
 // ერთი ჩანართი წელიწადზე (Budget = 2026, Budget 2027 = 2027), ერთნაირი სტრუქტურით:
 // 3 ფიქსირებული სვეტი + თვეები; LOAD * — ახალი თვის სვეტი სკრიპტის ცვლილებას არ საჭიროებს,
 // ახალი წლის ჩანართი = მისი gid სიაში. თვეები ჩანართებს შორის არ უნდა მეორდებოდეს — დაჯამდება.
-// ცხადი Concatenate: სათაურის განსხვავება ცალკე ცხრილს არ შექმნის.
+// Crosstable-ს Concatenate პრეფიქსთან ერთად Qlik არ უშვებს, ამიტომ ჩანართი ჯერ დროებით
+// ცხრილში იშლება (სხვა სახელის attribute/data ველებით — ავტო-კონკატენაცია რომ არ მოხდეს),
+// შემდეგ Resident-ით ცხადად ემატება საერთოს. სამი ფიქსირებული სვეტი სახელით იკითხება:
+// სხვა სათაურიანი ჩანართი ჩატვირთვას შეცდომით აჩერებს და ჩუმად არ იკარგება.
 // ცარიელი/არარიცხვითი უჯრები ქვემოთ გამოირიცხება.
-LET vPLBudgetConcat = '';
+LET vPLBudgetConcat = 'NoConcatenate';
 FOR Each vPLBudgetGid in '139208043', '139208044'
-BudgetPLPre:
-$(vPLBudgetConcat)
-Crosstable([_თვე Raw (ბიუჯეტი)], [_თანხა Raw (ბიუჯეტი)], 3)
+BudgetPLTab:
+Crosstable([_თვე Tab (ბიუჯეტი)], [_თანხა Tab (ბიუჯეტი)], 3)
 LOAD *;
 SELECT *
 FROM GetWorksheetV2
@@ -1257,6 +1259,18 @@ gidOverride='',
 generatedNumberedColumns='false',
 skipRows=''
 );
+
+BudgetPLPre:
+$(vPLBudgetConcat)
+LOAD
+    [მუხლი],
+    [სტრუქტურული ერთეული],
+    [მიმართულება],
+    [_თვე Tab (ბიუჯეტი)] as [_თვე Raw (ბიუჯეტი)],
+    [_თანხა Tab (ბიუჯეტი)] as [_თანხა Raw (ბიუჯეტი)]
+Resident BudgetPLTab;
+
+Drop Table BudgetPLTab;
 LET vPLBudgetConcat = 'Concatenate(BudgetPLPre)';
 NEXT vPLBudgetGid
 LET vPLBudgetConcat = ;
